@@ -114,8 +114,13 @@ def _sign_in_box() -> None:
 
 def database_status() -> None:
     """Connect to the permanent database once at start (creates the tables) and show the result."""
-    from nexymor_scope.db import database_url
-    if not database_url():
+    from nexymor_scope.db import database_url, url_problems
+    url = database_url()
+    if not url:
+        return
+    problems = url_problems(url)
+    if problems:
+        st.sidebar.error("DATABASE_URL in Secrets needs fixing: " + "; ".join(problems) + ".")
         return
     try:
         db()

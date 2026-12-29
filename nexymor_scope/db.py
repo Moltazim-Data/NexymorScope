@@ -17,13 +17,33 @@ import threading
 
 def database_url() -> str | None:
     url = os.environ.get("DATABASE_URL")
-    if url:
-        return url
-    try:
-        import streamlit as st
-        return st.secrets.get("DATABASE_URL")
-    except Exception:
-        return None
+    if not url:
+        try:
+            import streamlit as st
+            url = st.secrets.get("DATABASE_URL")
+        except Exception:
+            url = None
+    return url.strip().strip('"').strip("'").strip() if url else None
+
+
+def url_problems(url: str) -> list[str]:
+    """Explain what is wrong with a connection string WITHOUT showing it (no password in messages)."""
+    problems = []
+    names = {0x2026: "an ellipsis character \u2026 (three dots as one character)", 0x201C: "a curly quote \u201c",
+             0x201D: "a curly quote \u201d", 0x2018: "a curly quote \u2018", 0x2019: "a curly quote \u2019",
+             0x00A0: "a non-breaking space", 0x200B: "an invisible zero-width space"}
+    for i, ch in enumerate(url):
+        if ord(ch) > 127:
+            problems.append(f"character {i + 1} of {len(url)} is {names.get(ord(ch), f'U+{ord(ch):04X}')}")
+    if "[YOUR-PASSWORD]" in url or "YOUR-PASSWORD" in url.upper().replace("_", "-"):
+        problems.append("the placeholder [YOUR-PASSWORD] is still in it")
+    if " " in url:
+        problems.append("it contains a space")
+    if not url.startswith(("postgresql://", "postgres://")):
+        problems.append("it does not start with postgresql://")
+    if "@" not in url or url.count("@") > 1:
+        problems.append("it needs exactly one @ (a password with @ must be written as %40)")
+    return problems
 
 
 def is_postgres(target) -> bool:
