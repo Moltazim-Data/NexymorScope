@@ -26,7 +26,33 @@ DEMO = _demo()
 
 @st.cache_resource
 def db():
+    """The permanent database: DATABASE_URL (Supabase/Postgres) if set, else the local file."""
     return connect()
+
+
+def single_user() -> bool:
+    """NEXYMOR_SINGLE_USER = "1": your own local copy, one permanent space, no sign-in needed."""
+    return os.environ.get("NEXYMOR_SINGLE_USER") == "1"
+
+
+def data():
+    """(connection, owner) for the current visitor. Never shared between customers.
+
+    - signed-in customer -> permanent database, rows owned by their email
+    - anyone else        -> a private in-memory database for this browser session only
+    """
+    if single_user():
+        return db(), ""
+    acc = st.session_state.get("access")
+    if acc and acc.get("ok") and acc.get("email"):
+        return db(), acc["email"]
+    if "private_db" not in st.session_state:
+        st.session_state["private_db"] = connect(":memory:")
+    return st.session_state["private_db"], "guest"
+
+
+def is_guest() -> bool:
+    return data()[1] == "guest"
 
 
 def store_link() -> str | None:
@@ -87,11 +113,12 @@ def _sign_in_box() -> None:
 
 
 def workspace() -> dict:
-    ws = dict(get_or_create_workspace(db(), region=st.session_state.get("region", "US")))
+    con, owner = data()
+    ws = dict(get_or_create_workspace(con, region=st.session_state.get("region", "US"), owner=owner))
     acc = st.session_state.get("access")
     if acc and acc.get("ok"):
         ws["plan"] = acc["plan"]
-    if not DEMO:
+    if not single_user():
         _sign_in_box()
     st.sidebar.caption(f"Plan: **{PLANS[ws['plan']]['label']}**" + (" · demo mode (all features on)" if DEMO else ""))
     return ws

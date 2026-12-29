@@ -35,6 +35,7 @@ NEXYMOR_DEMO = "0"                        # lock paid features
 SHOPIFY_STORE = "your-store.myshopify.com"
 SHOPIFY_ADMIN_TOKEN = "shpat_..."
 STORE_URL = "https://your-store.com/collections/nexymor-scope"
+DATABASE_URL = "postgresql://..."         # Supabase, see DATABASE_SETUP.md – needed before selling
 ```
 
 ## 5. Order confirmation email

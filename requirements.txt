@@ -5,3 +5,4 @@ matplotlib>=3.7
 reportlab>=4.0
 anthropic>=0.40  # optional: only for the AI action plan
 pytest>=8.0
+psycopg[binary]>=3.2  # Postgres (Supabase) when DATABASE_URL is set

@@ -12,7 +12,7 @@ Prices are proposals to validate with real customers.
 from __future__ import annotations
 
 import os
-import sqlite3
+from nexymor_scope.db import add_column_if_missing
 from datetime import datetime, timezone
 
 PLAN_ORDER = ["free", "starter", "solo", "team", "agency"]
@@ -112,6 +112,7 @@ def pricing_table(currency: str = "USD") -> list[dict]:
 WORKSPACE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS workspaces (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner TEXT NOT NULL DEFAULT '',
     name TEXT NOT NULL,
     region TEXT NOT NULL DEFAULT 'US',
     plan TEXT NOT NULL DEFAULT 'free',
@@ -127,19 +128,26 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def get_or_create_workspace(con: sqlite3.Connection, name: str = "My workspace", region: str = "US") -> dict:
+def ensure_workspace_schema(con) -> None:
     con.executescript(WORKSPACE_SCHEMA)
-    row = con.execute("SELECT * FROM workspaces ORDER BY id LIMIT 1").fetchone()
+    add_column_if_missing(con, "workspaces", "owner", "TEXT NOT NULL DEFAULT ''")
+
+
+def get_or_create_workspace(con, name: str = "My workspace", region: str = "US", owner: str = "") -> dict:
+    ensure_workspace_schema(con)
+    sql = "SELECT * FROM workspaces WHERE owner=? ORDER BY id LIMIT 1"
+    row = con.execute(sql, (owner,)).fetchone()
     if row is None:
-        con.execute("INSERT INTO workspaces (name, region, updated_at) VALUES (?,?,?)", (name, region, _now()))
+        con.execute("INSERT INTO workspaces (owner, name, region, updated_at) VALUES (?,?,?,?)",
+                    (owner, name, region, _now()))
         con.commit()
-        row = con.execute("SELECT * FROM workspaces ORDER BY id LIMIT 1").fetchone()
+        row = con.execute(sql, (owner,)).fetchone()
     return dict(row)
 
 
 def set_plan(con, workspace_id: int, plan: str, status: str, customer_id: str | None = None,
              subscription_id: str | None = None) -> None:
-    con.executescript(WORKSPACE_SCHEMA)
+    ensure_workspace_schema(con)
     con.execute("UPDATE workspaces SET plan=?, subscription_status=?, billing_customer_id=COALESCE(?, billing_customer_id),"
                 " subscription_id=COALESCE(?, subscription_id), updated_at=? WHERE id=?",
                 (plan, status, customer_id, subscription_id, _now(), workspace_id))

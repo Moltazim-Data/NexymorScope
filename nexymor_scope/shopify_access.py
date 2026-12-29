@@ -110,7 +110,8 @@ def access_from_orders(orders: list[dict], email: str, order_number: str, now: d
     if best_plan is None:
         return {"ok": False, "plan": "free", "paid_until": None,
                 "reason": "No active Nexymor Scope plan on this email. It may have ended or been cancelled."}
-    return {"ok": True, "plan": best_plan, "paid_until": best_until.date().isoformat(), "reason": ""}
+    return {"ok": True, "plan": best_plan, "paid_until": best_until.date().isoformat(), "reason": "",
+            "email": email}
 
 
 def check_access(email: str, order_number: str, fetch=shopify_graphql, now: datetime | None = None) -> dict:

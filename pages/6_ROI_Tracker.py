@@ -8,7 +8,7 @@ import streamlit as st
 from nexymor_scope.scoring import score_processes
 from nexymor_scope.tracker import (STATUSES, add_from_scored_row, automation_kpis, list_automations, log_month,
                                     portfolio, roi_table, set_status)
-from nexymor_scope.ui import db, market_sidebar, require, workspace
+from nexymor_scope.ui import data, is_guest, market_sidebar, require, workspace
 
 st.set_page_config(page_title="Nexymor Scope | ROI tracker", page_icon="📈", layout="wide")
 code, settings = market_sidebar()
@@ -16,24 +16,26 @@ ws = workspace()
 st.title("📈 ROI tracker")
 st.caption("Promised vs. real: log each live automation once a month and show your client the money it saves.")
 require("roi_tracker", ws["plan"])
-con = db()
+con, owner = data()
+if is_guest():
+    st.info("Not signed in: tracked data is private to this browser tab and is deleted when you close it. Sign in to keep your monthly history.")
 sym = settings["currency_symbol"]
 
-with st.sidebar.expander("➕ Track a new automation", expanded=list_automations(con).empty):
+with st.sidebar.expander("➕ Track a new automation", expanded=list_automations(con, owner=owner).empty):
     source = st.session_state.get("discovered")
     scored = score_processes(source if source is not None else pd.read_csv("data/sample_processes.csv"), settings)
     pick = st.selectbox("From the assessment", scored["process_name"])
     platform = st.text_input("Built with", "Power Automate")
     if st.button("Start tracking"):
-        add_from_scored_row(con, scored[scored["process_name"] == pick].iloc[0].to_dict(), settings, platform=platform)
+        add_from_scored_row(con, scored[scored["process_name"] == pick].iloc[0].to_dict(), settings, platform=platform, owner=owner)
         st.rerun()
 
-autos = list_automations(con)
+autos = list_automations(con, owner=owner)
 if autos.empty:
     st.info("Nothing tracked yet. Add an automation from the assessment in the sidebar.")
     st.stop()
 
-pf = portfolio(con)
+pf = portfolio(con, owner=owner)
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Automations", len(pf))
 c2.metric("Live", int((pf["status"] == "live").sum()))
@@ -54,17 +56,17 @@ with left:
     errors = st.number_input("Errors / manual fixes", 0.0, 1e6, 0.0)
     if st.button("Save month", type="primary"):
         try:
-            log_month(con, aid, month, runs, after, errors)
+            log_month(con, aid, month, runs, after, errors, owner=owner)
             st.rerun()
         except ValueError as exc:
             st.error(str(exc))
     status = st.selectbox("Status", STATUSES, index=STATUSES.index(a["status"]))
     if status != a["status"]:
-        set_status(con, aid, status, date.today().isoformat() if status == "live" else None)
+        set_status(con, aid, status, date.today().isoformat() if status == "live" else None, owner=owner)
         st.rerun()
 with right:
-    t = roi_table(con, aid)
-    k = automation_kpis(con, aid)
+    t = roi_table(con, aid, owner)
+    k = automation_kpis(con, aid, owner)
     if t.empty:
         st.info("No month logged yet.")
     else:

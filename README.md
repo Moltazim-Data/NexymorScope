@@ -3,7 +3,7 @@
 
 <p align="center">
 <img src="https://img.shields.io/badge/version-3.0-2A7F8F?style=for-the-badge">
-<img src="https://img.shields.io/badge/tests-76%20passed-2E7D4F?style=for-the-badge">
+<img src="https://img.shields.io/badge/tests-88%20passed-2E7D4F?style=for-the-badge">
 <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white">
 <img src="https://img.shields.io/badge/Streamlit-app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white">
 <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge">
@@ -55,7 +55,7 @@ first, not the most valuable one. Nexymor Scope gives a simple, transparent firs
 - Build blueprints (Markdown + JSON), ROI tracker with charts and CSV report
 - AI register with 4 governance frameworks
 - Plans and limits (feature gates), Stripe subscriptions, webhook server
-- **76 automated tests** and CI with GitHub Actions
+- **88 automated tests** and CI with GitHub Actions
 
 ## Quick start
 
@@ -64,7 +64,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
-python -m pytest -q                # 76 tests
+python -m pytest -q                # 88 tests
 ```
 
 Optional AI: `export ANTHROPIC_API_KEY=...` (without a key the app uses the offline rule engine).
@@ -146,7 +146,7 @@ One row per process (see `data/sample_processes.csv`):
 ├── scripts/stripe_setup.py        # create Stripe products and prices (test mode)
 ├── data/                          # synthetic example processes
 ├── docs/GLOBAL_GTM.md             # worldwide go-to-market plan
-└── tests/                         # 76 tests
+└── tests/                         # 88 tests
 ```
 
 ## Limitations
@@ -154,7 +154,8 @@ One row per process (see `data/sample_processes.csv`):
 - Example data is **synthetic**. Market defaults are starting assumptions, not statistics.
 - Results are **estimates** until the ROI tracker has real monthly data.
 - Governance checklists are organisational helpers, **not legal advice**.
-- SQLite is for single-instance use; a multi-tenant SaaS needs Postgres, login and per-tenant data separation (roadmap).
+- Data is separated per customer (email); guests get a private, temporary space. Set `DATABASE_URL` (Supabase) for permanent storage – see [docs/DATABASE_SETUP.md](docs/DATABASE_SETUP.md).
+- Sign-in uses email + Shopify order number, no password – see [docs/SHOPIFY_SETUP.md](docs/SHOPIFY_SETUP.md).
 
 ## Roadmap
 
