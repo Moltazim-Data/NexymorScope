@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- lens -->
+  <circle cx="52" cy="52" r="38" fill="#FFFFFF" stroke="#12263A" stroke-width="8"/>
+  <!-- 2x2 priority matrix inside the lens -->
+  <rect x="30" y="30" width="20" height="20" rx="3" fill="#D8E3EA"/>
+  <rect x="54" y="30" width="20" height="20" rx="3" fill="#2E7D4F"/>
+  <rect x="30" y="54" width="20" height="20" rx="3" fill="#D8E3EA"/>
+  <rect x="54" y="54" width="20" height="20" rx="3" fill="#D8E3EA"/>
+  <!-- handle -->
+  <line x1="80" y1="80" x2="108" y2="108" stroke="#2A7F8F" stroke-width="12" stroke-linecap="round"/>
+</svg>

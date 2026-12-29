@@ -1,0 +1,14 @@
+item,eur_per_year,type,source_or_note
+"SVS social insurance (minimum, year 1 and 2)",1929.72,fact,"WKO: EUR 160.81 per month for new founders in 2026 - check 2027 values"
+Trade licence (Gewerbeanmeldung) with NeuFoeG confirmation,0,check,"Free trade; fees reduced with NeuFoeG confirmation from WKO Gruenderservice - confirm"
+WKO membership fee (Grundumlage),200,estimate,"Depends on Fachgruppe and Bundesland"
+"Hosting (start free on Streamlit Community Cloud; later small server)",240,estimate,"EUR 0-25 per month"
+Domain + business email,100,estimate,
+Claude API for AI action plans,240,estimate,"Small model; depends on usage"
+Accounting software / tax adviser,900,estimate,"EUR 600-1,500"
+Professional liability insurance,450,estimate,"EUR 300-600; ask 2-3 offers"
+"Legal texts (Impressum, privacy policy, terms, DPA template)",300,estimate,"WKO templates free; optional lawyer check"
+"Trademark (EU word mark, 1 class)",850,check,"EUIPO online fee for 1 class - confirm; or national mark at patentamt.at"
+"Marketing (events, LinkedIn, print)",600,estimate,
+Buffer (10%),581,estimate,
+TOTAL,6390.72,,

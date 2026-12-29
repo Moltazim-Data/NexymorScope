@@ -1,0 +1,10 @@
+plan,price_eur,unit,who,note
+Free self-check,0,per use,SME owners,"5 processes, no saving - lead magnet"
+Consultant Solo,49,per month,"1 consultant","Unlimited clients, white-label PDF, 50 AI plans/month"
+Consultant Team,129,per month,"up to 3 consultants","Shared workspace"
+Done-for-you report,390,one-off,SMEs,"2 h interview + report + 30 min call - delivered by you"
+,,,,
+scenario_year1,consultant_subscriptions,avg_months_paid,reports_sold,revenue_eur
+Low,5,6,4,3030
+Base,15,6,10,8310
+High,40,6,20,19560

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.streamlit/secrets.toml
+
+# local workspace database (client data - never commit)
+nexymor_scope.db
+.env
+.env
