@@ -7,14 +7,37 @@ import streamlit as st
 
 from nexymor_scope.billing import PLANS, can, cheapest_plan_with, get_or_create_workspace, price
 from nexymor_scope.regions import REGIONS, settings_for
+from nexymor_scope.shopify_access import check_access
 from nexymor_scope.storage import connect
 
-DEMO = os.environ.get("NEXYMOR_DEMO", "1") != "0"  # public demo: every feature unlocked
+def _demo() -> bool:
+    """Demo mode (all features on) unless NEXYMOR_DEMO = "0" in the environment or Streamlit secrets."""
+    value = os.environ.get("NEXYMOR_DEMO")
+    if value is None:
+        try:
+            value = str(st.secrets.get("NEXYMOR_DEMO", "1"))
+        except Exception:
+            value = "1"
+    return value != "0"
+
+
+DEMO = _demo()
 
 
 @st.cache_resource
 def db():
     return connect()
+
+
+def store_link() -> str | None:
+    """Shop page where plans are sold (secret STORE_URL)."""
+    url = os.environ.get("STORE_URL")
+    if not url:
+        try:
+            url = st.secrets.get("STORE_URL")
+        except Exception:
+            url = None
+    return url
 
 
 def market_sidebar() -> tuple[str, dict]:
@@ -38,10 +61,39 @@ def market_sidebar() -> tuple[str, dict]:
     return code, base
 
 
+def _sign_in_box() -> None:
+    """Sidebar sign-in with email + Shopify order number."""
+    acc = st.session_state.get("access")
+    if acc and acc.get("ok"):
+        st.sidebar.success(f"Signed in · {PLANS[acc['plan']]['label']} until {acc['paid_until']}")
+        if st.sidebar.button("Sign out"):
+            st.session_state.pop("access", None)
+            st.rerun()
+        return
+    with st.sidebar.expander("🔑 Sign in (paid plans)", expanded=False):
+        email = st.text_input("Email used at checkout", key="login_email")
+        order = st.text_input("Order number (e.g. #1001)", key="login_order")
+        if st.button("Sign in", key="login_btn"):
+            try:
+                result = check_access(email, order)
+            except Exception as exc:  # Shopify not connected or offline
+                result = {"ok": False, "reason": f"Sign-in is not available right now ({type(exc).__name__})."}
+            if result.get("ok"):
+                st.session_state["access"] = result
+                st.rerun()
+            else:
+                st.error(result["reason"])
+        st.caption("No plan yet? Buy one in the Nexymor store – the order number is in your confirmation email.")
+
+
 def workspace() -> dict:
-    ws = get_or_create_workspace(db(), region=st.session_state.get("region", "US"))
-    plan = ws["plan"]
-    st.sidebar.caption(f"Plan: **{PLANS[plan]['label']}**" + (" · demo mode (all features on)" if DEMO else ""))
+    ws = dict(get_or_create_workspace(db(), region=st.session_state.get("region", "US")))
+    acc = st.session_state.get("access")
+    if acc and acc.get("ok"):
+        ws["plan"] = acc["plan"]
+    if not DEMO:
+        _sign_in_box()
+    st.sidebar.caption(f"Plan: **{PLANS[ws['plan']]['label']}**" + (" · demo mode (all features on)" if DEMO else ""))
     return ws
 
 
@@ -53,5 +105,10 @@ def require(feature: str, plan: str) -> None:
     cur = REGIONS[st.session_state.get("region", "US")]["currency"]
     st.info(f"🔒 This is a **{PLANS[need]['label']}** feature "
             f"(from {price(need, cur)} {cur}/month, 14-day free trial).")
-    st.page_link("pages/7_Plans_and_Billing.py", label="See plans →")
+    store_url = store_link()
+    if store_url:
+        st.link_button("Get a plan in the Nexymor store →", store_url)
+    else:
+        st.markdown("See **💳 Plans** in the menu.")
+    st.caption("Already bought? Sign in with your email and order number in the sidebar.")
     st.stop()

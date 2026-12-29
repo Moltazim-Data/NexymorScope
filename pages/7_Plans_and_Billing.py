@@ -20,6 +20,11 @@ st.success(f"🎁 Founder offer: code **{FOUNDER['code']}** = {FOUNDER['percent_
            f"for the first {FOUNDER['max_customers']} customers.")
 
 base_url = os.environ.get("APP_BASE_URL", "http://localhost:8501")
+from nexymor_scope.ui import store_link  # noqa: E402
+if store_link():
+    st.link_button("Buy a plan in the Nexymor store →", store_link(), type="primary")
+    st.caption("After buying, sign in with your email and order number in the sidebar.")
+    st.stop()
 if not os.environ.get("STRIPE_SECRET_KEY"):
     st.info("Payments are off in this demo. Set STRIPE_SECRET_KEY (test key) and run scripts/stripe_setup.py "
             "to switch on subscriptions.")

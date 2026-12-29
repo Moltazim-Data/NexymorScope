@@ -60,6 +60,12 @@ if problems:
         st.write(f"- {p}")
     st.stop()
 
+from nexymor_scope.billing import PLANS  # noqa: E402
+from nexymor_scope.ui import DEMO  # noqa: E402
+limit = PLANS[ws["plan"]]["processes"]
+if not DEMO and limit is not None and len(processes) > limit:
+    st.warning(f"Your plan includes {limit} processes. Showing the first {limit} – upgrade for more.")
+    processes = processes.head(limit)
 scored = score_processes(processes, settings)
 k = summary(scored)
 
