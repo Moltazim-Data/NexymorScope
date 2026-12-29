@@ -112,7 +112,20 @@ def _sign_in_box() -> None:
         st.caption("No plan yet? Buy one in the Nexymor store – the order number is in your confirmation email.")
 
 
+def database_status() -> None:
+    """Connect to the permanent database once at start (creates the tables) and show the result."""
+    from nexymor_scope.db import database_url
+    if not database_url():
+        return
+    try:
+        db()
+        st.sidebar.caption("🟢 Database connected")
+    except Exception as exc:  # wrong URL or password, network
+        st.sidebar.error(f"Database not reachable ({type(exc).__name__}). Check DATABASE_URL in Secrets.")
+
+
 def workspace() -> dict:
+    database_status()
     con, owner = data()
     ws = dict(get_or_create_workspace(con, region=st.session_state.get("region", "US"), owner=owner))
     acc = st.session_state.get("access")
