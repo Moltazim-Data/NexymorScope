@@ -45,7 +45,7 @@ def _now() -> str:
 
 
 def connect(db_path: str | Path = DEFAULT_DB) -> sqlite3.Connection:
-    con = sqlite3.connect(str(db_path))
+    con = sqlite3.connect(str(db_path), check_same_thread=False)  # Streamlit reruns use several threads
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
